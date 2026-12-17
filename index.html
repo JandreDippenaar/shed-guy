@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Shed Guy | Sheds delivered and installed around Cape Town</title>
+<meta name="description" content="Garden sheds, tool sheds and wendy houses from R3,000, delivered and installed in Cape Town and surrounding areas. Up in 2 to 3 hours.">
+<meta name="theme-color" content="#f8f9fa">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 12v15h22V15zM3 8l26 4v3L3 11z' fill='%23101418'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101418;--soft:#55606a;--paper:#f8f9fa;--line:#cfd5da;--stain:#a9532a;--wa:#25d366;--pad:clamp(20px,5vw,72px);--gap:clamp(56px,7vw,104px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.0625rem/1.55 Archivo,system-ui,sans-serif;color:var(--ink);overflow-x:clip}
+h1,h2{font-weight:800;font-stretch:118%;letter-spacing:-.03em;line-height:1.03;text-wrap:balance}
+h1{font-size:clamp(2.3rem,4.5vw,4.2rem)}
+h2{font-size:clamp(1.9rem,3.6vw,3.2rem)}
+h3{font-size:1.2rem;line-height:1.3}
+p{text-wrap:pretty}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--stain);outline-offset:3px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 24px;border-radius:8px;background:var(--wa);color:#06230f;font:700 1.05rem/1.2 Archivo,sans-serif;text-decoration:none}
+.btn:hover{background:#3be07a}
+.btn svg{width:23px;height:23px;fill:currentColor;flex:none}
+.plain{background:none;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.plain:hover{background:var(--ink);color:#fff}
+
+/* ---- Scroll build ---- */
+#track{height:560vh;position:relative;pointer-events:none}
+#size{position:absolute;bottom:180vh}
+canvas{position:fixed;inset:0;width:100%;height:100lvh;display:block;touch-action:pan-y}
+canvas.tool{cursor:grab}canvas.tool:active{cursor:grabbing}
+header{position:fixed;z-index:5;top:0;left:0;right:0;padding:22px var(--pad);display:flex;justify-content:space-between;align-items:center;gap:20px;transition:background .2s}
+header.solid{background:var(--paper);box-shadow:0 1px 0 var(--line);padding-block:14px}
+.brand{font-weight:800;font-stretch:118%;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:26px}
+nav a{font-weight:600;text-decoration:none;padding-block:8px}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.step{position:fixed;z-index:2;left:var(--pad);top:50%;width:min(32vw,460px);transform:translateY(-50%);visibility:hidden;opacity:0}
+.step p{margin-top:16px;color:var(--soft);font-size:1.15rem;max-width:32ch}
+#end{top:calc(50% + 26px);width:min(33vw,420px);padding:clamp(18px,3.4vh,28px) 28px;border-radius:12px;background:var(--paper)}
+#end h2{font-size:clamp(1.6rem,2.3vw,2.2rem)}
+#end p{margin-top:10px;font-size:1.0625rem}
+form{margin-top:20px;display:grid;gap:8px}
+/* Pull these to size the shed */
+.grip{position:fixed;z-index:2;left:0;top:0;display:flex;align-items:center;gap:7px;height:48px;padding:0 16px 0 12px;border:2px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);font:700 1rem/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;visibility:hidden}
+.grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.grip:hover,.grip.on{background:#ffe9a8}.grip.on{cursor:grabbing}
+/* A tape measure marked in time: one tick is ten minutes */
+#tape{position:fixed;z-index:2;left:var(--pad);right:calc(var(--pad) + 76px);bottom:24px;height:44px;pointer-events:none}
+#tape i{position:absolute;bottom:0;width:1px;height:8px;background:var(--ink);opacity:.35}
+#tape i.h{height:16px;opacity:1}
+#mark{position:absolute;left:0;bottom:0;width:100%;height:26px}
+#mark b{position:absolute;left:0;bottom:0;width:3px;height:26px;background:var(--ink)}
+#mark output{position:absolute;bottom:20px;left:10px;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mark.flip output{left:auto;right:calc(100% + 7px)}
+
+/* ---- The rest of the page slides up over the finished shed ---- */
+.page{position:relative;z-index:3;background:var(--paper)}
+.wrap{max-width:1320px;margin-inline:auto;padding:var(--gap) var(--pad)}
+.wrap + .wrap{padding-top:0}
+section[id]{scroll-margin-top:52px}
+.lead{margin-top:14px;color:var(--soft);font-size:1.125rem;max-width:48ch}
+
+label{display:flex;justify-content:space-between;font-weight:600}
+output{font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:none;cursor:pointer;touch-action:none;--p:40%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ink) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:32px;height:32px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.check{justify-content:flex-start;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--ink)}
+
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px;margin-top:32px}
+.photos figure{margin:0}
+.photos img{width:100%;height:auto;aspect-ratio:1.1;object-fit:cover;border-radius:6px}
+figcaption{margin-top:10px;font-weight:600}
+
+ol{list-style:none;padding:0;margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;counter-reset:s}
+li{counter-increment:s;border-top:2px solid var(--ink);padding-top:16px}
+li::before{content:counter(s);display:block;font-weight:800;font-stretch:118%;font-size:1.5rem;line-height:1;margin-bottom:14px}
+li p{margin-top:6px;color:var(--soft)}
+
+.dark{background:var(--ink);color:#fff}
+.split{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px}
+.dark .lead{color:#c3ccd3}
+.textlink{font-weight:700;font-size:1.125rem;text-underline-offset:6px;padding-block:10px}
+.dark :focus-visible{outline-color:#fff}
+footer{border-top:1px solid #36404a;color:#c3ccd3;padding:26px var(--pad);max-width:1320px;margin-inline:auto}
+
+/* One WhatsApp button on screen at a time */
+#float{position:fixed;z-index:6;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:60px;height:60px;padding:0;border-radius:50%;box-shadow:0 6px 18px rgba(16,20,24,.25)}
+#float svg{width:32px;height:32px}
+#float.off{visibility:hidden}
+
+@media(max-width:800px){
+  nav a:first-child{display:none}
+  .step{top:84px;width:auto;right:var(--pad);transform:none}
+  .step p{margin-top:10px;font-size:1.05rem;max-width:36ch}
+  /* Words at the top, controls at the bottom, shed in between */
+  #end{top:76px;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;padding:0;background:none;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+  #end .say{padding:0 8px}
+  #end p{margin-top:6px;color:var(--ink)}
+  form{pointer-events:auto;margin:0;padding:16px;border-radius:12px;background:var(--paper);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;gap:4px 20px}
+  form .check,form .btn{grid-column:1/-1}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  ol{grid-template-columns:minmax(0,1fr);gap:22px}
+  li{display:grid;grid-template-columns:40px 1fr}
+  li::before{grid-row:span 2;margin:2px 0 0}
+  form .btn,.final .btn{width:100%}
+}
+/* No 3D available: show the opening as plain text */
+.flat #track,.flat canvas,.flat #tape,.flat .step:not(:first-child):not(#end){display:none}
+.flat .step{position:static;visibility:visible;opacity:1;transform:none;width:auto;padding:100px var(--pad) 20px}
+.flat .grip,.flat .only3d{display:none}
+.flat #end{display:block;padding:20px var(--pad) 40px}
+.flat form{max-width:420px;padding:0;margin-top:20px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol></svg>
+
+<header id="bar"><a class="brand" href="#top">The Shed Guy</a><nav><a href="#photos">Photos</a><a href="#size">Pick a size</a></nav></header>
+
+<main id="top">
+  <div id="steps">
+    <section class="step" data-at="0 .05"><h1>A new shed, up in 2 to 3 hours</h1><p>Garden sheds, tool sheds and wendy houses in Cape Town and surrounding areas. Scroll to put one up.</p></section>
+    <section class="step" data-at=".085 .3"><h2>It arrives ready-made</h2><p>The floor and all four walls are built and sealed before delivery day.</p></section>
+    <section class="step" data-at=".345 .665"><h2>Up go the walls</h2><p>Each side is one panel, lifted and fixed in place.</p></section>
+    <section class="step" data-at=".7 .815"><h2>Then the roof</h2><p>Metal sheets, sloped so the rain runs off the back.</p></section>
+    <section class="step" id="end" data-at=".9 2">
+      <div class="say"><h2>Now make it yours</h2><p>From R3,000, delivered and installed. <span class="only3d">Pull the arrows to size it. Drag the shed to turn it.</span></p></div>
+      <form id="planner">
+        <div><label for="w">Width <output id="wo" for="w">3 m</output></label><input type="range" id="w" min="1" max="6" step="0.5" value="3"></div>
+        <div><label for="d">Depth <output id="do" for="d">3 m</output></label><input type="range" id="d" min="1" max="6" step="0.5" value="3"></div>
+        <label class="check"><input type="checkbox" id="win" checked>Include a window</label>
+        <a class="btn" id="send" data-large href="#"><svg aria-hidden="true"><use href="#wa"/></svg><span></span></a>
+      </form>
+    </section>
+  </div>
+  <div id="tape" aria-hidden="true"><div id="mark"><b></b><output></output></div></div>
+  <div class="grip" id="gw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span></span></div>
+  <div class="grip" id="gd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span></span></div>
+  <div id="track"><div id="size"></div></div>
+
+  <div class="page" id="page">
+    <section class="wrap" id="photos">
+      <h2>Sheds that are already standing</h2>
+      <div class="photos">
+        <figure><img loading="lazy" src="images/shed-blocks-882.webp" width="882" height="945" alt="Pine shed with a window and a bolted door, raised on concrete blocks under trees"><figcaption>Garden shed on blocks</figcaption></figure>
+        <figure><img loading="lazy" src="images/shed-corner-892.webp" width="892" height="639" alt="Stained timber shed with a double window in the corner of a walled yard"><figcaption>Double window, corner of a yard</figcaption></figure>
+        <figure><img loading="lazy" src="images/tool-shed.webp" width="856" height="778" alt="Timber tool shed with wide double doors beside a house"><figcaption>Tool shed with double doors</figcaption></figure>
+        <figure><img loading="lazy" src="images/wendy-house.webp" width="586" height="533" alt="Orange-stained wendy house with a window in a garden"><figcaption>Wendy house</figcaption></figure>
+        <figure><img loading="lazy" src="images/shed-small.webp" width="586" height="700" alt="Small red-stained shed with a dark plank door"><figcaption>Small tool shed</figcaption></figure>
+        <figure><img loading="lazy" src="images/guard-house.webp" width="607" height="552" alt="Small red-stained guard house with a side window"><figcaption>Guard house</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="wrap" id="how">
+      <h2>How it works</h2>
+      <ol>
+        <li><h3>Tell us what you need</h3><p>Send the size and your area. A photo of the spot helps. If it's an odd shape or bigger than 6 m, just say so.</p></li>
+        <li><h3>Get one price</h3><p>It includes the shed, delivery and installation.</p></li>
+        <li><h3>Book your builder</h3><p>We match you with a local shed builder. A 10% booking fee holds your date and comes off the price.</p></li>
+        <li><h3>Pay when it's up</h3><p>Check your shed first, then pay the builder the rest.</p></li>
+      </ol>
+    </section>
+
+    <div class="dark">
+      <section class="wrap split final"><div><h2>Where do you want it?</h2><p class="lead">Send us a photo of the spot and we'll take it from there.</p></div>
+        <a class="btn" data-wa data-large href="#"><svg aria-hidden="true"><use href="#wa"/></svg>WhatsApp The Shed Guy</a></section>
+      <section class="wrap split" id="builders"><div><h3>Do you build sheds?</h3><p class="lead">We find the customers, you do the building. You only pay when you get work.</p></div>
+        <a class="textlink" data-builder href="#">Join as a builder</a></section>
+      <footer>The Shed Guy. Cape Town and surrounding areas.</footer>
+    </div>
+  </div>
+</main>
+<a class="btn" id="float" data-wa href="#" aria-label="WhatsApp The Shed Guy"><svg aria-hidden="true"><use href="#wa"/></svg></a>
+
+<script>
+// The Shed Guy's WhatsApp number: country code first, digits only. 082 123 4567 becomes "27821234567".
+const WHATSAPP_NUMBER = "";
+const waLink = t => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t)}`;
+if (!WHATSAPP_NUMBER) console.warn("WHATSAPP_NUMBER is not set, so the buttons will not reach The Shed Guy yet.");
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-wa]").forEach(a => a.href = waLink("Hi Shed Guy, I'd like a price for a shed. My area is: "));
+document.querySelector("[data-builder]").href = waLink("Hi Shed Guy, I build sheds and I'd like to get work through you. My area is: ");
+
+/* ---- Size and quote form. The 3D shed listens for changes through onSize. ---- */
+const size = () => ({ w: +$("w").value, d: +$("d").value, win: $("win").checked });
+let onSize = () => {};
+function sized() {
+  const { w, d, win } = size();
+  ["w", "d"].forEach(id => { const e = $(id), t = (e.value - e.min) / (e.max - e.min); e.style.setProperty("--p", `calc(16px + ${t} * (100% - 32px))`); $(id + "o").textContent = e.value + " m"; });
+  $("gw").lastElementChild.textContent = w + " m wide"; $("gd").lastElementChild.textContent = d + " m deep";
+  $("send").querySelector("span").textContent = `Get a price for ${w} x ${d} m`;
+  $("send").href = waLink(`Hi Shed Guy, I'd like a price for a shed, about ${w} m wide x ${d} m deep, ${win ? "with" : "without"} a window. My area is: `);
+  onSize();
+}
+// Dragging owns the touch, so the page stays still while a shed is being sized
+["gw", "gd", "w", "d"].forEach(id => ["touchstart", "touchmove"].forEach(t => $(id).addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false })));
+function drag(el, down, move) {
+  let from = null;
+  el.addEventListener("pointerdown", e => { from = down(e); if (from) { el.setPointerCapture(e.pointerId); el.classList.add("on"); } });
+  el.addEventListener("pointermove", e => { if (from) move(e, from); });
+  ["pointerup", "pointercancel"].forEach(t => el.addEventListener(t, () => { from = null; el.classList.remove("on"); }));
+}
+["w", "d"].forEach(id => { const el = $(id), set = e => { const b = el.getBoundingClientRect(), t = (e.clientX - b.left - 16) / (b.width - 32); el.value = +el.min + Math.min(1, Math.max(0, t)) * (el.max - el.min); sized(); };
+  drag(el, e => { if (e.pointerType === "mouse") return null; set(e); return true; }, set); });
+$("planner").addEventListener("input", sized);
+$("planner").addEventListener("submit", e => e.preventDefault());
+sized();
+
+// No 3D: the words, the form and the rest of the page still work
+function flat() { document.body.classList.add("flat"); document.querySelectorAll('a[href="#size"]').forEach(a => a.href = "#end"); chrome(); }
+
+/* ---- Floating button hides while a large one is in view ---- */
+const large = [...document.querySelectorAll("[data-large]")], endStep = $("end");
+function chrome() {
+  const top = $("page").getBoundingClientRect().top, bar = 60;
+  const seen = large.some(b => { const r = b.getBoundingClientRect();
+    if (endStep.contains(b)) return getComputedStyle(endStep).visibility === "visible" && r.top + r.height / 2 < top;
+    return r.bottom > bar && r.top < innerHeight; });
+  $("float").classList.toggle("off", seen);
+  $("bar").classList.toggle("solid", top < 70);
+}
+addEventListener("scroll", chrome, { passive: true }); addEventListener("resize", chrome); chrome();
+</script>
+
+<script type="module" onerror="flat()">
+import * as THREE from "three";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ramp = (x, a, b) => clamp((x - a) / (b - a));
+const smooth = (x, a, b) => { const t = ramp(x, a, b); return t * t * (3 - 2 * t); };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rad = THREE.MathUtils.degToRad;
+let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth <= 800;
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); }
+catch { flat(); throw new Error("WebGL is not available, showing the text version"); }
+document.body.prepend(renderer.domElement);
+renderer.domElement.setAttribute("aria-hidden", "true");
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+
+const INK = 0x101418, raw = h => { const s = new THREE.Color(h).convertLinearToSRGB(); return V(s.r, s.g, s.b); };
+// Shared by everything: how far the ground colour has spread, and how far up the shed it has climbed
+const U = { uG: { value: 0 }, uPaint: { value: 0 }, uPaper: { value: raw("#f8f9fa") }, uSky: { value: raw("#b9dcf4") } };
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#f8f9fa");
+const camera = new THREE.PerspectiveCamera(28, 1, .5, 260);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.5); sun.position.set(-5.5, 7, 7.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 28 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .015;
+const lamp = new THREE.PointLight(0xffdcae, 0, 4.2, 1.4); lamp.position.set(.1, 1.9, 0);
+scene.add(new THREE.HemisphereLight(0xe4f1ff, 0xb5ab92, 2.3), sun, lamp);
+
+const NOISE = `
+float h21(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }`;
+
+/* ---- Materials: drawn on paper until the colour reaches them ---- */
+const MAT = Object.fromEntries(Object.entries({
+  clad: ["#b8683f", 1], trim: ["#d39a62", 1], door: ["#dcb582", 1], timber: ["#d2ad7e", 1],
+  concrete: ["#a9adb0", 0], roof: ["#c3ccd2", 0, .42, .25], glass: ["#5f8aa6", 0, .08, .1], steel: ["#59636b", 0, .35, .5],
+}).map(([name, [color, wood, rough = .82, metal = 0]]) => {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, side: name === "roof" ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, { uWood: { value: wood } });
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute vec4 aP; varying vec4 vP; varying vec3 vWN, vWP;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = aP; vWN = mat3(modelMatrix) * objectNormal; vWP = (modelMatrix * vec4(position, 1.)).xyz;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", `#include <common>\nuniform float uPaint, uWood; uniform vec3 uPaper; varying vec4 vP; varying vec3 vWN, vWP;${NOISE}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        float sd = floor(vP.w + .5), across = vP.y + vP.z, bend = vn(vec2(vP.x * 1.3 + sd, sd)) * .05;
+        float grain = vn(vec2(vP.x * 2.2 + sd * 3., (across + bend) * 95.)), broad = vn(vec2(vP.x * .9 + sd, (across + bend) * 22. + sd));
+        float kx = (vP.x + sd * .37) * 1.4, cell = floor(kx);
+        vec2 kd = vec2((fract(kx) - .5) / 1.4, across - (h21(vec2(cell, sd)) - .5) * .07);
+        float knot = step(.55, h21(vec2(cell, sd + 3.))) * (1. - smoothstep(.006, .02, length(kd * vec2(.7, 1.))));
+        diffuseColor.rgb *= mix(1., (.72 + .3 * grain + .22 * broad) * (.86 + .26 * h21(vec2(sd, 1.7))) * (1. - .55 * knot), uWood);`)
+      .replace("#include <dithering_fragment>", `#include <dithering_fragment>
+        float side = vWP.x + vWP.z, edge = uPaint * 3.6 - .3 + (vn(vec2(side * 2.2, 3.)) - .5) * .4 + (vn(vec2(side * 60., 9.)) - .5) * .16;
+        float m = uPaint <= 0. ? 0. : uPaint >= 1. ? 1. : 1. - smoothstep(edge - .05, edge + .02, vWP.y);
+        vec3 n = normalize(vWN), plain = uPaper * (1. - .085 * abs(n.x) - .05 * max(0., -n.z) - .12 * max(0., -n.y));
+        gl_FragColor.rgb = mix(plain, gl_FragColor.rgb, m);`);
+  };
+  m.customProgramCacheKey = () => "shed";
+  return [name, m];
+}));
+
+/* ---- Units: each ready-made section moves as one piece and is drawn in a few calls ---- */
+const shed = new THREE.Group(); scene.add(shed);
+let serial = 1, inked = 0; const inks = []; // line materials are reused between rebuilds
+class Unit {
+  constructor(pivot = V(), parent = shed, offset = V()) { // offset: where the parent's own pivot is
+    this.pivot = pivot; this.group = new THREE.Group(); this.home = pivot.clone().sub(offset); this.group.position.copy(this.home); parent.add(this.group);
+    this.kinds = {}; this.edges = [];
+    this.ink = inks[inked++] ??= new LineMaterial({ color: INK, linewidth: small ? 1.1 : 1.35, transparent: true, depthWrite: false });
+  }
+  add(geo, kind) { // geo is modelled where it ends up
+    if (geo.index) geo = geo.toNonIndexed();
+    geo.computeVertexNormals(); geo.computeBoundingBox();
+    const c = geo.boundingBox.getCenter(V()), z = geo.boundingBox.getSize(V()), ax = z.x >= z.y && z.x >= z.z ? 0 : z.y >= z.z ? 1 : 2, sd = serial++;
+    const k = this.kinds[kind] ??= { p: [], n: [], a: [] }, pos = geo.attributes.position, nor = geo.attributes.normal, t = this.pivot;
+    for (let i = 0; i < pos.count; i++) {
+      const q = [pos.getX(i), pos.getY(i), pos.getZ(i)], l = [q[0] - c.x, q[1] - c.y, q[2] - c.z];
+      k.p.push(q[0] - t.x, q[1] - t.y, q[2] - t.z); k.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+      k.a.push(l[ax], l[(ax + 1) % 3], l[(ax + 2) % 3], sd);
+    }
+    const e = new THREE.EdgesGeometry(geo, 24).attributes.position;
+    for (let i = 0; i < e.count; i++) this.edges.push(e.getX(i) - t.x, e.getY(i) - t.y, e.getZ(i) - t.z);
+    return this;
+  }
+  done() {
+    for (const [kind, k] of Object.entries(this.kinds)) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(k.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(k.n, 3)); g.setAttribute("aP", new THREE.Float32BufferAttribute(k.a, 4));
+      const m = new THREE.Mesh(g, MAT[kind]); m.castShadow = m.receiveShadow = true; this.group.add(m);
+    }
+    const l = new LineSegmentsGeometry(); l.setPositions(this.edges); this.group.add(new LineSegments2(l, this.ink));
+    return this;
+  }
+}
+
+const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const P = .14, HF = 16 * P, HB = 14 * P, BLOCK = .19, BEAR = .07, JOIST = .05, FLOOR = .022, Y0 = BLOCK + BEAR + JOIST + FLOOR; // metres
+const spread = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+const plan = new THREE.Group(); scene.add(plan);
+const planInk = new LineMaterial({ color: INK, linewidth: small ? 1.5 : 2, transparent: true }), dimInk = new LineMaterial({ color: INK, linewidth: 1.1, transparent: true });
+const clear = g => { g.traverse(o => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } }); g.clear(); };
+let blocks, floor, walls, door, roof, labels, W, D;
+
+function build(size) {
+  clear(shed); clear(plan); serial = 1; inked = 0; W = size.w; D = size.d;
+  const hw = W / 2, hd = D / 2, heightAt = z => HB + (HF - HB) * (z + hd) / D;
+  // The door keeps to the right. The window goes beside it, or on the side wall if the front is too narrow.
+  const dw = Math.min(.82, W - .28), u1 = hw - Math.min(.2, (W - dw) / 2), DOOR = { u0: u1 - dw, u1, v1: 14 * P };
+  const winWall = !size.win ? "" : W >= 2 ? "front" : "right", mid = winWall === "front" ? (DOOR.u0 - hw) / 2 : 0, wr = Math.min(.38, (winWall === "front" ? (DOOR.u0 + hw) / 2 : hd) - .17);
+  const WIN = { u0: mid - wr, u1: mid + wr, v0: 7 * P, v1: 12 * P };
+
+  /* Blocks, one row at a time, then the floor as a single panel */
+  const rows = spread(Math.max(2, Math.round(D / 1.5) + 1), -hd + .1, hd - .1), cols = spread(Math.max(2, Math.round(W / 1.5) + 1), -hw + .2, hw - .2);
+  blocks = rows.map(z => { const u = new Unit(); for (const x of cols) u.add(box(.39, BLOCK, .19, x, BLOCK / 2, z), "concrete"); return u.done(); });
+  floor = new Unit();
+  for (const z of rows) floor.add(box(W, BEAR, .1, 0, BLOCK + BEAR / 2, z), "timber");
+  for (const x of spread(Math.round(W / .5) + 1, -hw + .0225, hw - .0225)) floor.add(box(.045, JOIST, D, x, BLOCK + BEAR + JOIST / 2, 0), "timber");
+  const nf = Math.round(D / .15); for (let i = 0; i < nf; i++) floor.add(box(W, FLOOR, D / nf - .006, 0, Y0 - FLOOR / 2, -hd + (i + .5) * D / nf), "timber");
+  floor.done();
+
+  /* Walls: u along, v up, o outward. Each hinges on its bottom edge, so it can lie flat and be lifted. */
+  const WALL = {
+    back:  { half: hw, map: (u, v, o) => [-u, Y0 + v, -hd - o], top: () => HB, pivot: V(0, Y0, -hd), axis: "x", sign: -1 },
+    left:  { half: hd, map: (u, v, o) => [-hw - o, Y0 + v, u], top: u => heightAt(u), pivot: V(-hw, Y0, 0), axis: "z", sign: 1 },
+    right: { half: hd, map: (u, v, o) => [hw + o, Y0 + v, -u], top: u => heightAt(-u), pivot: V(hw, Y0, 0), axis: "z", sign: -1 },
+    front: { half: hw, map: (u, v, o) => [u, Y0 + v, hd + o], top: () => HF, pivot: V(0, Y0, hd), axis: "x", sign: 1 },
+  };
+  // Flat piece on a wall, trimmed to the roof slope
+  function piece(wall, u0, u1, v0, v1, inner, outer) {
+    const poly = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], gap = ([u, v]) => wall.top(u) - v, out = [];
+    poly.forEach((a, i) => { const b = poly[(i + 1) % 4], ga = gap(a), gb = gap(b);
+      if (ga >= -1e-6) out.push(a);
+      if ((ga > 1e-6 && gb < -1e-6) || (ga < -1e-6 && gb > 1e-6)) { const t = ga / (ga - gb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } });
+    if (out.length < 3 || Math.max(...out.map(p => p[1])) - v0 < .02) return null;
+    const F = out.map(([u, v]) => wall.map(u, v, outer(v))), B = out.map(([u, v]) => wall.map(u, v, inner)), tri = [], n = out.length;
+    for (let i = 1; i < n - 1; i++) tri.push(F[0], F[i], F[i + 1], B[0], B[i + 1], B[i]);
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri.push(F[i], B[i], B[j], F[i], B[j], F[j]); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tri.flat(), 3)); return g;
+  }
+  const S = .05, IN = -.075, flush = () => 0;
+  walls = Object.entries(WALL).map(([name, w]) => {
+    const u = new Unit(w.pivot), half = w.half, level = name === "front" || name === "back", holes = [];
+    if (name === "front") holes.push({ ...DOOR, v0: 0 });
+    if (name === winWall) holes.push(WIN);
+    holes.sort((a, b) => a.u0 - b.u0);
+    const stud = x => u.add(piece(w, x - S / 2, x + S / 2, 0, 9, IN, flush), "timber"), rail = (a, b, v) => u.add(piece(w, a, b, v, v + S, IN, flush), "timber");
+    const end = level ? half - S / 2 : half - .105;
+    spread(Math.max(2, Math.round(2 * half / .75) + 1), -end, end).forEach((x, i, all) => { const outer = i === 0 || i === all.length - 1; if (outer ? level : holes.every(h => x < h.u0 - .12 || x > h.u1 + .12)) stud(x); });
+    for (const h of holes) { stud(h.u0 - S / 2); stud(h.u1 + S / 2); rail(h.u0, h.u1, h.v1); if (h.v0) rail(h.u0, h.u1, h.v0 - S); }
+    if (level) { rail(-half, name === "front" ? DOOR.u0 : half, 0); rail(-half, half, (name === "front" ? HF : HB) - S); }
+    else {
+      rail(-half + .08, half - .08, 0);
+      const g = box(.075, S, Math.hypot(D, HF - HB) - .02, 0, 0, 0).toNonIndexed();
+      g.rotateX(-Math.atan2(HF - HB, D)); g.translate((name === "left" ? -1 : 1) * (hw - .0375), Y0 + (HF + HB) / 2 - S * .6, 0); u.add(g, "timber");
+    }
+    for (let i = 0; i < 16; i++) {
+      const v0 = i * P, runs = []; let a = -half;
+      for (const h of holes) if (v0 >= h.v0 - .001 && v0 < h.v1 - .001) { runs.push([a, h.u0]); a = h.u1; }
+      runs.push([a, half]);
+      for (const [p, q] of runs) { const g = piece(w, p, q, v0, v0 + P + .012, .001, v => .03 - .02 * (v - v0) / P); if (g) u.add(g, "clad"); }
+    }
+    if (level) for (const x of [-1, 1]) { const f = name === "front", h = (f ? HF : HB) + .02; u.add(box(.1, h, .1, x * (half + .005), Y0 + h / 2 - .02, (f ? 1 : -1) * (hd + .005)), "trim"); }
+    if (name === winWall) {
+      const T = .085, o = () => .055, { u0, u1, v0, v1 } = WIN;
+      u.add(piece(w, u0, u1, v0, v1, -.03, () => -.02), "glass");
+      for (const q of [[u0 - T, u0 + .012, v0 - T, v1 + T], [u1 - .012, u1 + T, v0 - T, v1 + T], [u0, u1, v0 - T, v0 + .012], [u0, u1, v1 - .012, v1 + T]]) u.add(piece(w, ...q, -.03, o), "trim");
+      u.add(piece(w, (u0 + u1) / 2 - .02, (u0 + u1) / 2 + .02, v0, v1, -.03, () => .02), "trim");
+    }
+    return Object.assign(u.done(), { wall: w });
+  });
+
+  /* Door: fitted to the front wall, on its own hinge */
+  door = new Unit(V(DOOR.u0 + .01, 0, hd + .012), walls[3].group, WALL.front.pivot);
+  { const w = WALL.front, n = 6, a = DOOR.u0 + .01, st = (dw - .02) / n;
+    for (let i = 0; i < n; i++) door.add(piece(w, a + i * st + .002, a + (i + 1) * st - .002, .015, DOOR.v1 - .01, 0, () => .026), "door");
+    for (const v of [.2, .92, 1.64]) door.add(piece(w, a + .04, DOOR.u1 - .05, v, v + .09, -.024, () => -.001), "door");
+    door.add(piece(w, DOOR.u1 - .2, DOOR.u1 - .03, 1, 1.035, .027, () => .045), "steel").add(piece(w, DOOR.u1 - .13, DOOR.u1 - .1, .97, 1.065, .027, () => .055), "steel").done(); }
+
+  /* Roof: two lifts, each a set of ribbed sheets on their battens */
+  const slope = Math.atan2(HF - HB, D), total = W + .3, per = Math.max(1, Math.round(total / 1.65)), sw = total / per / 2, ribs = Math.round(sw / .165);
+  roof = [0, 1].map(k => {
+    const u = new Unit(), len = (D + .44) / Math.cos(slope), y = .06, place = g => { g.rotateX(-slope); g.translate(0, Y0 + (HF + HB) / 2, 0); return g; };
+    for (const z of spread(Math.max(2, Math.round(D / .95) + 1), -hd + .1, hd - .1)) u.add(place(box(W / 2 + .08, .05, .05, (k ? 1 : -1) * (W / 4 + .04), .03, z).toNonIndexed()), "timber");
+    for (let s = k * per; s < (k + 1) * per; s++) {
+      const x0 = -total / 2 + s * sw, r = sw / ribs, prof = [], tri = [];
+      for (let i = 0; i < ribs; i++) prof.push([x0 + i * r, 0], [x0 + (i + .5) * r, 0], [x0 + (i + .62) * r, .035], [x0 + (i + .88) * r, .035]);
+      prof.push([x0 + sw, 0]);
+      for (let i = 0; i < prof.length - 1; i++) { const [a, ya] = prof[i], [b, yb] = prof[i + 1], A = [a, y + ya, len / 2], B = [b, y + yb, len / 2], C = [b, y + yb, -len / 2], E = [a, y + ya, -len / 2]; tri.push(A, B, C, A, C, E); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(tri.flat(), 3)); u.add(place(g), "roof");
+    }
+    return u.done();
+  });
+
+  /* The plan drawn on the ground, at the same size */
+  const seg = (pts, mat) => { const g = new LineSegmentsGeometry(); g.setPositions(pts.flat()); plan.add(new LineSegments2(g, mat)); };
+  const y = .006, ex = hw + .42, ez = hd + .42, k = .07, a = [];
+  seg([[-hw, y, -hd], [hw, y, -hd], [hw, y, -hd], [hw, y, hd], [hw, y, hd], [-hw, y, hd], [-hw, y, hd], [-hw, y, -hd]], planInk);
+  for (let i = 0; i < 14; i++) for (const j of [i, i + 1]) { const t = j / 14 * Math.PI / 2; a.push([DOOR.u0 + Math.cos(t) * dw, y, hd + Math.sin(t) * dw]); }
+  if (winWall === "front") a.push([WIN.u0, y, hd - .08], [WIN.u1, y, hd - .08], [WIN.u0, y, hd], [WIN.u0, y, hd - .08], [WIN.u1, y, hd], [WIN.u1, y, hd - .08]);
+  if (winWall === "right") a.push([hw - .08, y, WIN.u0], [hw - .08, y, WIN.u1], [hw, y, WIN.u0], [hw - .08, y, WIN.u0], [hw, y, WIN.u1], [hw - .08, y, WIN.u1]);
+  seg([...a, [DOOR.u0, y, hd], [DOOR.u0, y, hd + dw],
+    [-hw, y, -ez], [hw, y, -ez], [-hw, y, -ez - k], [-hw, y, -hd - .1], [hw, y, -ez - k], [hw, y, -hd - .1], [-hw - k, y, -ez + k], [-hw + k, y, -ez - k], [hw - k, y, -ez + k], [hw + k, y, -ez - k],
+    [-ex, y, -hd], [-ex, y, hd], [-ex - k, y, -hd], [-hw - .1, y, -hd], [-ex - k, y, hd], [-hw - .1, y, hd], [-ex - k, y, -hd + k], [-ex + k, y, -hd - k], [-ex - k, y, hd + k], [-ex + k, y, hd - k]], dimInk);
+  labels = [label(W + " m", 0, -ez, 0), label(D + " m", -ex, 0, Math.PI / 2)];
+}
+function label(text, x, z, turn) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128; const g = c.getContext("2d");
+  g.fillStyle = "#f8f9fa"; g.fillRect(0, 0, 256, 128); g.fillStyle = "#101418"; g.font = "700 76px Archivo, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.62, .31), new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false }));
+  m.rotation.set(-Math.PI / 2, 0, turn); m.position.set(x, .012, z); m.renderOrder = 2; plan.add(m); return m;
+}
+
+/* ---- Ground, grass and mountain arrive with the colour ---- */
+const ground = new THREE.Mesh(new THREE.CircleGeometry(120, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#86ad55", roughness: 1 }));
+ground.receiveShadow = true; scene.add(ground);
+ground.material.onBeforeCompile = s => { Object.assign(s.uniforms, U);
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvG = position.xz;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec2 vG; uniform float uG; uniform vec3 uPaper, uSky;${NOISE}`)
+    .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= .78 + .3 * vn(vG * .7) + .16 * vn(vG * 9.);")
+    .replace("#include <dithering_fragment>", `#include <dithering_fragment>
+      float r = length(vG), edge = uG * 26. + (vn(vG * 1.6) - .5) * 1.6; vec3 far = mix(uPaper, uSky, uG), land = mix(gl_FragColor.rgb, far, smoothstep(25., 118., r));
+      gl_FragColor.rgb = mix(far, land, max(smoothstep(.9, 1., uG), 1. - smoothstep(edge - 1.4, edge, r)) * step(.001, uG));`); };
+const blades = small ? 18000 : 48000, tuft = new THREE.BufferGeometry();
+tuft.setAttribute("position", new THREE.Float32BufferAttribute([-.008, 0, 0, .008, 0, 0, .004, 1, .02], 3)); tuft.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+const grass = new THREE.InstancedMesh(tuft, new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), blades);
+{ const o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < blades; i++) { const a = rand() * 6.283, r = Math.pow(rand(), .6) * 12, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    o.position.set(x, 0, z); o.rotation.set((rand() - .5) * .7, rand() * 6.283, (rand() - .5) * .7); o.scale.set(1, .03 + rand() * .06, 1); o.updateMatrix();
+    grass.setMatrixAt(i, o.matrix); grass.setColorAt(i, c.setHSL(.235 + rand() * .035, .36 + rand() * .1, .4 + rand() * .12)); } }
+grass.material.onBeforeCompile = s => { s.uniforms.uG = U.uG;
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uG;").replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed *= smoothstep(0., 1., (uG * 26. - length(instanceMatrix[3].xz)) / 5.);");
+  s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);"); };
+grass.frustumCulled = false; scene.add(grass);
+const ridge = [[-60, -6], [-60, 0], [-40, 1.2], [-34, 2.1], [-30, 4.6], [-27.5, 3.1], [-23, 3.6], [-20, 6.2], [-17.5, 7.4], [-10, 7.7], [0, 7.55], [9, 7.8], [15, 7.5], [17, 6.1], [20, 4.4], [23, 4.1], [26, 5.9], [28, 4.2], [33, 2.2], [40, 1.1], [60, 0], [60, -6]];
+const mountain = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(ridge.map(([x, y]) => new THREE.Vector2(x, y)))), new THREE.MeshBasicMaterial({ color: "#93b9d3", transparent: true, toneMapped: false }));
+scene.add(mountain);
+
+/* ---- Camera: above the plan to begin with, eye level at the end ---- */
+// progress, angle around, angle up, distance, height looked at
+const KEYS = [[0, 0, 89, 1.16, 0], [.05, 4, 80, 1.14, 0], [.17, 32, 36, 1, .2], [.31, 30, 37, 1.42, .1], [.4, 16, 36, 1.6, .2], [.54, -20, 26, 1.42, .75], [.68, 16, 17, 1.04, 1.15], [.79, 34, 25, 1.05, 1.25], [.91, 37, 11, 1.04, 1.25], [1, 36, 7, 1.02, 1.2]];
+function at(p) {
+  let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++;
+  const a = KEYS[Math.max(0, i - 1)], b = KEYS[i], c = KEYS[i + 1], d = KEYS[Math.min(KEYS.length - 1, i + 2)], h = c[0] - b[0], t = clamp((p - b[0]) / h), t2 = t * t, t3 = t2 * t;
+  return [1, 2, 3, 4].map(k => { const m0 = (c[k] - a[k]) / (c[0] - a[0] || 1) * h, m1 = (d[k] - b[k]) / (d[0] - b[0] || 1) * h; return (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * c[k] + (t3 - t2) * m1; });
+}
+let fit = 10, vw = 0, vh = 0, wide = true, squeeze = 1;
+function resize() {
+  const w = innerWidth, h = renderer.domElement.clientHeight || innerHeight;
+  if (w === vw && Math.abs(h - vh) < 2) return;
+  vw = w; vh = h; renderer.setSize(w, h, false); wide = w > 800; camera.aspect = w / h;
+  const tan = Math.tan(rad(camera.fov / 2)) * 2; fit = Math.max(5.7 / (tan * camera.aspect * (wide ? .6 : 1)), 4.9 / (tan * (wide ? .86 : .62)));
+  squeeze = wide ? 1 : clamp(w * .56 / Math.max(80, h - 420), 1, 1.8); // short phones: step back so the shed fits between words and controls
+}
+
+/* ---- Everything below is a function of scroll progress ---- */
+const steps = [...document.querySelectorAll(".step")].map(el => ({ el, at: el.dataset.at.split(" ").map(Number) }));
+const tape = document.getElementById("tape"), mark = document.getElementById("mark"), clock = mark.querySelector("output"), track = document.getElementById("track"), MINUTES = 150;
+for (let m = 0; m <= MINUTES; m += 10) { const i = document.createElement("i"); i.style.left = `${m / MINUTES * 100}%`; if (m % 60 === 0) i.className = "h"; tape.append(i); }
+const ease = k => 1 - Math.pow(1 - k, 3), far = calm ? .1 : 1;
+const LIFT = [[.39, .5], [.455, .565], [.515, .625], [.575, .69]]; // back, left, right, front
+
+function drop(u, p, a, b, from, spin = 0) {
+  const k = ramp(p, a, b), away = (1 - ease(k)) * far;
+  u.group.visible = k > 0; u.group.position.copy(u.home).addScaledVector(from, away); u.group.rotation.x = spin * away; u.seen = Math.min(1, k * 4);
+}
+const UP = V(0, 1.7, 0), SIDE = V(-1.5, 1.5, .6), LID = [V(-.8, .95, .9), V(.8, .95, .9)];
+function update(p) {
+  blocks.forEach((u, i) => { const t = i / (blocks.length - 1) * .06; drop(u, p, .06 + t, .13 + t, UP); });
+  drop(floor, p, .17, .29, SIDE, .25);
+  walls.forEach((u, i) => {
+    // slide in lying flat around the floor, then tilt up about the bottom edge
+    const k = ramp(p, .27 + i * .02, .345 + i * .02), up = smooth(p, ...LIFT[i]), flat = 1 - up, out = V(u.wall.pivot.x, 0, u.wall.pivot.z).normalize();
+    u.group.visible = k > 0; u.seen = Math.min(1, k * 3);
+    u.group.position.copy(u.home).addScaledVector(out, (1 - ease(k)) * 1.6 * far + Math.sin(up * Math.PI) * .05);
+    u.group.position.y = u.home.y - (Y0 - .07) * flat;
+    u.group.rotation[u.wall.axis] = u.wall.sign * flat * Math.PI / 2;
+  });
+  roof.forEach((u, i) => drop(u, p, .685 + i * .045, .775 + i * .045, LID[i], .2));
+  door.seen = walls[3].seen;
+
+  const g = smooth(p, .825, .93), c = ramp(p, .84, .925), a = U.uPaper.value, b = U.uSky.value;
+  U.uG.value = g; U.uPaint.value = c; grass.visible = g > 0;
+  for (const u of [...blocks, floor, ...walls, ...roof, door]) u.ink.opacity = u.seen * (1 - c * .68);
+  scene.background.setRGB(a.x + (b.x - a.x) * g, a.y + (b.y - a.y) * g, a.z + (b.z - a.z) * g, THREE.SRGBColorSpace);
+  mountain.material.opacity = smooth(p, .88, .95); mountain.visible = mountain.material.opacity > 0;
+  planInk.opacity = 1 - smooth(p, .24, .3); dimInk.opacity = 1 - smooth(p, .09, .15); labels.forEach(l => l.material.opacity = dimInk.opacity); plan.visible = p < .3;
+  door.group.rotation.y = -smooth(p, .925, .99) * 1.3; lamp.intensity = smooth(p, .92, 1) * 3.2;
+
+  const [az, el, dist, ty] = at(p), A = rad(az) + turn * smooth(p, .93, 1), E = rad(el), r = fit * dist * zoom * (1 + (squeeze - 1) * smooth(p, .85, 1)), fa = rad(36), off = wide ? -31 : 0;
+  camera.position.set(Math.sin(A) * Math.cos(E) * r, ty + Math.sin(E) * r, Math.cos(A) * Math.cos(E) * r); camera.lookAt(0, ty, 0);
+  camera.setViewOffset(vw, vh, wide ? -vw * .165 : 0, vh * ((wide ? .02 : -.1) + smooth(p, .85, 1) * (wide ? -.09 : .13)), vw, vh);
+  mountain.position.set(-Math.sin(fa) * 110 + Math.cos(fa) * off, 0, -Math.cos(fa) * 110 - Math.sin(fa) * off); mountain.rotation.y = fa; mountain.scale.set(wide ? .8 : 1, wide ? .85 : 1, 1);
+
+  for (const s of steps) { const [from, to] = s.at, o = (from === 0 ? 1 : ramp(p, from - .02, from + .01)) * (1 - ramp(p, to - .01, to + .015)); s.el.style.opacity = o; s.el.style.visibility = o > .01 ? "visible" : "hidden"; }
+  const m = ramp(p, .06, .9), min = Math.round(m * MINUTES / 5) * 5;
+  mark.style.transform = `translateX(${m * 100}%)`; mark.classList.toggle("flip", m > .5);
+  clock.textContent = min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
+  tape.style.opacity = 1 - smooth(p, .87, .9);
+  if (p > .82) renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+  placeGrips(p > .975);
+  chrome();
+}
+
+/* ---- The finished shed is the quoting tool: pull the arrows to size it, drag to turn it ---- */
+let turn = 0, zoom = 1, zoomTo = 1, stale = false;
+const PX = V(), QX = V(), canvas = renderer.domElement;
+const GRIPS = [{ el: document.getElementById("gw"), input: document.getElementById("w"), axis: "x", half: () => W / 2 }, { el: document.getElementById("gd"), input: document.getElementById("d"), axis: "z", half: () => D / 2 }];
+const onScreen = v => { v.project(camera); v.set((v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh, 0); return v; };
+function placeGrips(show) {
+  canvas.classList.toggle("tool", show);
+  const floorY = wide ? vh : document.getElementById("planner").getBoundingClientRect().top; // keep clear of the controls on phones
+  for (const g of GRIPS) {
+    g.el.style.visibility = show ? "visible" : "hidden"; if (!show) continue;
+    const s = camera.position[g.axis] < 0 ? -1 : 1, at = g.half() + .45; // always on the side facing you
+    PX.set(0, .1, 0)[g.axis] = s * at; QX.set(0, .1, 0)[g.axis] = s * (at + .2); onScreen(PX); onScreen(QX);
+    g.pull = { x: (QX.x - PX.x) / .2, y: (QX.y - PX.y) / .2 }; // pixels on screen for each metre pulled
+    const w = g.el.offsetWidth / 2 + 8;
+    g.el.style.transform = `translate(${clamp(PX.x, w, vw - w)}px, ${Math.min(PX.y, floorY - 30)}px) translate(-50%, -50%)`;
+    g.el.firstElementChild.style.transform = `rotate(${Math.atan2(g.pull.y, g.pull.x)}rad)`;
+  }
+}
+for (const g of GRIPS) drag(g.el, e => { e.preventDefault(); return { x: e.clientX, y: e.clientY, v: +g.input.value, pull: g.pull }; }, (e, f) => {
+  // both sides move out together, so a metre of pull adds two metres of shed
+  const old = g.input.value; g.input.value = f.v + 2 * ((e.clientX - f.x) * f.pull.x + (e.clientY - f.y) * f.pull.y) / Math.max(400, f.pull.x ** 2 + f.pull.y ** 2);
+  if (g.input.value !== old) sized();
+});
+drag(canvas, e => now > .975 ? { x: e.clientX, turn } : null, (e, f) => { turn = f.turn - (e.clientX - f.x) / Math.min(vw, 900) * Math.PI * 1.2; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); stale = true; wake(); });
+onSize = () => { const z = size(); build(z); zoomTo = Math.max(.74, (z.w * .81 + z.d * .62 + .6) / 4.89); stale = true; wake(); };
+
+// The build finishes a full screen before the track ends, so there is room to use the quoting tool
+const target = () => clamp(scrollY / (track.offsetHeight - innerHeight * 2));
+let now = -1, last = 0, running = false;
+function frame(t) {
+  const dt = Math.min(.05, Math.max(0, t - last) / 1000), goal = target(); last = t;
+  now = calm || now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 8));
+  if (Math.abs(goal - now) < .0002) now = goal;
+  zoom = calm ? zoomTo : zoom + (zoomTo - zoom) * (1 - Math.exp(-dt * 9)); if (Math.abs(zoomTo - zoom) < .001) zoom = zoomTo;
+  stale = false; update(now); document.documentElement.dataset.p = now.toFixed(4);
+  if (pending()) requestAnimationFrame(frame); else running = false;
+}
+const pending = () => blocks && (stale || zoom !== zoomTo || target() !== now); // nothing to draw until the shed is built
+const wake = () => { if (!running && pending()) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+addEventListener("scroll", wake, { passive: true });
+addEventListener("resize", () => { resize(); if (now >= 0) update(now); });
+
+await Promise.race([document.fonts.load("700 76px Archivo"), new Promise(r => setTimeout(r, 1500))]);
+onSize();
+resize(); update(1); wake(); // draw the colour scene once up front, so it does not stutter mid-scroll
+</script>
+</body>
+</html>
